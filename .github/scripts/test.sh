@@ -26,22 +26,6 @@ xcodebuild test -parallel-testing-enabled NO -project GestureRecognizer.xcodepro
   -derivedDataPath build/app CODE_SIGNING_ALLOWED=NO -quiet
 xcrun simctl install "$DEVICE" build/app/Build/Products/Debug-iphonesimulator/GestureRecognizer.app
 
-# DIAG-START
-xcrun simctl launch "$DEVICE" com.ozel.halil.GestureRecognizer
-sleep 10
-xcrun simctl io "$DEVICE" screenshot screenshots/diag.png || true
-sleep 10
-for f in $(ls -t ~/Library/Logs/DiagnosticReports/GestureRecognizer*.ips | head -1); do
-  python3 -c "
-import json,sys
-t=open(sys.argv[1]).read().split('\n',1)[1]; d=json.loads(t)
-print(d.get('exception'),d.get('termination'),d.get('asi'))
-im=d['usedImages']
-for k in ['lastExceptionBacktrace']: print('\n'.join(im[f['imageIndex']].get('name','?')+' '+f.get('symbol','') for f in d.get(k,[])[:30]))
-for f in d['threads'][d['faultingThread']]['frames'][:40]: print(im[f['imageIndex']].get('name','?'),f.get('symbol',''),f.get('sourceFile',''),f.get('sourceLine',''))
-" "$f" || true
-done
-# DIAG-END
 command -v xcodegen > /dev/null || brew install --quiet xcodegen
 (cd .github/ui-tests && xcodegen generate --quiet)
 if ! TEST_RUNNER_SCREENSHOTS="$PWD/screenshots" xcodebuild test -parallel-testing-enabled NO \
