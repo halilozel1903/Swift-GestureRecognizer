@@ -8,7 +8,9 @@
 
 A playground for the gesture recognizers of UIKit. One card reacts to eleven gestures, a log shows every state change, and each recognizer can be turned off while the app runs.
 
-<!-- shots -->
+| The card | Dragged and rotated, with the log | Settings |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/card.png" width="220" alt="The card"> | <img src="docs/screenshots/moved.png" width="220" alt="Dragged and rotated, with the log"> | <img src="docs/screenshots/settings.png" width="220" alt="Settings"> |
 
 ## The gestures
 
