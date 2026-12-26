@@ -11,9 +11,7 @@ final class GestureStateLogTarget: NSObject {
 
     @objc
     func logState(_ recognizer: UIGestureRecognizer) {
-        Task { @MainActor [weak store, name] in
-            store?.append(recognizerName: name, state: recognizer.state)
-        }
+        store?.append(recognizerName: name, state: recognizer.state)
     }
 }
 

@@ -56,6 +56,7 @@ final class GestureDependencySummaryView: UIView {
 
         stackView.translatesAutoresizingMaskIntoConstraints = false
         addSubview(heading)
+        addSubview(stackView)
         heading.translatesAutoresizingMaskIntoConstraints = false
 
         NSLayoutConstraint.activate([
@@ -68,8 +69,6 @@ final class GestureDependencySummaryView: UIView {
             stackView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
             stackView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -12)
         ])
-
-        addSubview(stackView)
 
         for rule in GestureDependencyCatalog.rules {
             stackView.addArrangedSubview(makeRow(for: rule))

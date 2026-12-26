@@ -23,10 +23,10 @@ final class GestureViewController: UIViewController {
     var logTargets: [GestureStateLogTarget] = []
 
     let cardView = GestureCardView()
-    private let logPanel = GestureLogPanelView()
+    let logPanel = GestureLogPanelView()
     private let dependencySummary = GestureDependencySummaryView()
 
-    private let scrollView: UIScrollView = {
+    let scrollView: UIScrollView = {
         let scrollView = UIScrollView()
         scrollView.alwaysBounceVertical = true
         return scrollView
@@ -53,8 +53,8 @@ final class GestureViewController: UIViewController {
         let label = UILabel()
         label.text = """
         Tap to swap profiles, swipe to browse, drag with momentum, pinch and rotate. \
-        Draw a circle on the card, hover with a pointer, long-press for a context menu, \
-        or swipe in from the left screen edge. Toggle recognizers in Settings.
+        Draw a circle on the card, hover with a pointer, or swipe in from the left screen edge. \
+        Long-press the log for a menu. Toggle recognizers in Settings.
         """
         label.font = .preferredFont(forTextStyle: .footnote)
         label.adjustsFontForContentSizeCategory = true
@@ -95,6 +95,8 @@ final class GestureViewController: UIViewController {
         )
         settingsItem.accessibilityLabel = "Gesture settings"
         navigationItem.rightBarButtonItem = settingsItem
+        // The title is part of the page.
+        navigationItem.largeTitleDisplayMode = .never
 
         setUpLayout()
         setUpGestures()
@@ -109,10 +111,17 @@ final class GestureViewController: UIViewController {
         )
 
         showProfile(at: profileIndex, announcement: "Ready")
-    }
-
-    deinit {
-        NotificationCenter.default.removeObserver(self)
+        cardView.accessibilityCustomActions = [
+            UIAccessibilityCustomAction(name: "Next profile") { [weak self] _ in
+                guard let self else { return false }
+                showProfile(at: profileIndex + 1, announcement: "Next")
+                return true
+            },
+            UIAccessibilityCustomAction(name: "Reset card") { [weak self] _ in
+                self?.resetCard(reason: "Reset")
+                return true
+            }
+        ]
     }
 
     private func setUpLayout() {
@@ -124,9 +133,14 @@ final class GestureViewController: UIViewController {
         view.addSubview(scrollView)
         scrollView.addSubview(contentStack)
 
-        for item in [titleLabel, hintLabel, dependencySummary, cardView, statusLabel, logPanel, resetButton] {
+        // The card is narrower than the stack, so it stands in the middle of a container.
+        let cardContainer = UIView()
+        cardContainer.addSubview(cardView)
+        for item in [titleLabel, hintLabel, cardContainer, statusLabel, resetButton, logPanel, dependencySummary] {
             contentStack.addArrangedSubview(item)
         }
+        // The card can be dragged over the texts.
+        cardContainer.layer.zPosition = 1
 
         let safeArea = view.safeAreaLayoutGuide
         let cardWidth = cardView.widthAnchor.constraint(
@@ -151,7 +165,10 @@ final class GestureViewController: UIViewController {
             ),
 
             cardWidth,
-            cardView.widthAnchor.constraint(lessThanOrEqualTo: contentStack.widthAnchor, multiplier: 0.95),
+            cardView.topAnchor.constraint(equalTo: cardContainer.topAnchor),
+            cardView.bottomAnchor.constraint(equalTo: cardContainer.bottomAnchor),
+            cardView.centerXAnchor.constraint(equalTo: cardContainer.centerXAnchor),
+            cardView.widthAnchor.constraint(lessThanOrEqualTo: cardContainer.widthAnchor, multiplier: 0.95),
             cardView.widthAnchor.constraint(lessThanOrEqualToConstant: Layout.cardMaxWidth)
         ])
     }

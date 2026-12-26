@@ -13,9 +13,10 @@ final class GestureLogPanelView: UIView {
     private let textView: UITextView = {
         let view = UITextView()
         view.isEditable = false
-        view.isSelectable = true
+        // Selecting text would take the long press of the context menu.
+        view.isSelectable = false
         view.font = UIFont.monospacedSystemFont(ofSize: 11, weight: .regular)
-        view.backgroundColor = .tertiarySystemGroupedBackground
+        view.backgroundColor = .secondarySystemGroupedBackground
         view.layer.cornerRadius = 12
         view.layer.cornerCurve = .continuous
         view.textContainerInset = UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)
@@ -36,7 +37,7 @@ final class GestureLogPanelView: UIView {
     func display(lines: [String]) {
         textView.text = lines.joined(separator: "\n")
         if !lines.isEmpty {
-            let range = NSRange(location: max(0, textView.text.count - 1), length: 1)
+            let range = NSRange(location: max(0, textView.text.utf16.count - 1), length: 1)
             textView.scrollRangeToVisible(range)
         }
     }
@@ -58,7 +59,7 @@ final class GestureLogPanelView: UIView {
             textView.leadingAnchor.constraint(equalTo: leadingAnchor),
             textView.trailingAnchor.constraint(equalTo: trailingAnchor),
             textView.bottomAnchor.constraint(equalTo: bottomAnchor),
-            textView.heightAnchor.constraint(greaterThanOrEqualToConstant: 88)
+            textView.heightAnchor.constraint(equalToConstant: 160)
         ])
     }
 }

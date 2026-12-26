@@ -6,6 +6,13 @@ extension GestureViewController: UIGestureRecognizerDelegate {
         shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
     ) -> Bool {
         isTransformGesture(gestureRecognizer) && isTransformGesture(otherGestureRecognizer)
+            || isCircleAndPan(gestureRecognizer, otherGestureRecognizer)
+    }
+
+    /// The card follows the finger while it draws a circle.
+    private func isCircleAndPan(_ first: UIGestureRecognizer, _ second: UIGestureRecognizer) -> Bool {
+        first is CircleStrokeGestureRecognizer && second === recognizersByKind[.pan]
+            || second is CircleStrokeGestureRecognizer && first === recognizersByKind[.pan]
     }
 
     private func isTransformGesture(_ recognizer: UIGestureRecognizer) -> Bool {
@@ -41,7 +48,7 @@ extension GestureViewController: UIContextMenuInteractionDelegate {
             let clearLog = UIAction(title: "Clear gesture log", image: UIImage(systemName: "trash")) { _ in
                 self.logStore.clear()
             }
-            return UIMenu(title: "Card actions", children: [next, reset, clearLog])
+            return UIMenu(title: "Actions", children: [next, reset, clearLog])
         }
     }
 }

@@ -38,7 +38,12 @@ extension GestureViewController {
         edgePan.edges = .left
         edgePan.require(toFail: pan)
 
-        cardView.addInteraction(UIContextMenuInteraction(delegate: self))
+        // Dragging the card or the edge of the screen doesn't scroll the page.
+        scrollView.panGestureRecognizer.require(toFail: pan)
+        scrollView.panGestureRecognizer.require(toFail: edgePan)
+
+        // The menu opens with a long press too, so it has a place of its own.
+        logPanel.addInteraction(UIContextMenuInteraction(delegate: self))
 
         let cardRecognizers: [RecognizerRegistration] = [
             RecognizerRegistration(recognizer: doubleTap, kind: .doubleTap, logName: "Double tap"),
@@ -83,7 +88,7 @@ extension GestureViewController {
         switch recognizer.state {
         case .began:
             playFeedback(.medium)
-            updateStatus("Long press — hold to preview, release to reset")
+            updateStatus("Long press — release to reset")
             UIView.animate(withDuration: 0.2) {
                 self.cardView.alpha = 0.75
             }
@@ -91,7 +96,9 @@ extension GestureViewController {
             UIView.animate(withDuration: 0.2) {
                 self.cardView.alpha = 1
             }
-            resetCard(reason: "Long press")
+            if recognizer.state == .ended {
+                resetCard(reason: "Long press")
+            }
         default:
             break
         }
@@ -122,8 +129,8 @@ extension GestureViewController {
         case .ended:
             let velocity = recognizer.velocity(in: view)
             let projected = PanDecelerationPhysics.projectedTranslation(velocity: velocity)
-            translation.x += projected.x
-            translation.y += projected.y
+            let target = CGPoint(x: translation.x + projected.x, y: translation.y + projected.y)
+            translation = PanDecelerationPhysics.clamped(target, in: scrollView.bounds.size)
             let distance = hypot(projected.x, projected.y)
             let duration = PanDecelerationPhysics.springDuration(forDistance: distance)
             UIView.animate(
@@ -167,7 +174,6 @@ extension GestureViewController {
         guard settings.isEnabled(.circleStroke) else { return }
         playFeedback(.heavy)
         showProfile(at: profileIndex + 1, announcement: "Circle stroke")
-        updateStatus("Custom recognizer — circle stroke detected")
     }
 
     @objc
