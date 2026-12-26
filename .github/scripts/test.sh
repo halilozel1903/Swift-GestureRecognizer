@@ -22,12 +22,12 @@ fi
 xcrun simctl boot "$DEVICE" || true
 xcrun simctl bootstatus "$DEVICE" -b > /dev/null
 xcrun simctl status_bar "$DEVICE" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3
-xcodebuild test -project GestureRecognizer.xcodeproj -scheme GestureRecognizer -destination "id=$DEVICE" \
+xcodebuild test -parallel-testing-enabled NO -project GestureRecognizer.xcodeproj -scheme GestureRecognizer -destination "id=$DEVICE" \
   -derivedDataPath build/app CODE_SIGNING_ALLOWED=NO -quiet
 xcrun simctl install "$DEVICE" build/app/Build/Products/Debug-iphonesimulator/GestureRecognizer.app
 
 command -v xcodegen > /dev/null || brew install --quiet xcodegen
 (cd .github/ui-tests && xcodegen generate --quiet)
-TEST_RUNNER_SCREENSHOTS="$PWD/screenshots" xcodebuild test \
+TEST_RUNNER_SCREENSHOTS="$PWD/screenshots" xcodebuild test -parallel-testing-enabled NO \
   -project .github/ui-tests/UITests.xcodeproj -scheme UITests -destination "id=$DEVICE" \
   -derivedDataPath build/ui-tests CODE_SIGNING_ALLOWED=NO -quiet
