@@ -30,11 +30,17 @@ xcrun simctl install "$DEVICE" build/app/Build/Products/Debug-iphonesimulator/Ge
 xcrun simctl launch "$DEVICE" com.ozel.halil.GestureRecognizer
 sleep 10
 xcrun simctl io "$DEVICE" screenshot screenshots/diag.png || true
-PID="$(pgrep -f GestureRecognizer.app/GestureRecognizer | head -1)"
-ps -o pid,%cpu,stat,etime -p "$PID" || true
-sample "$PID" 2 -file build/sample.txt > /dev/null 2>&1 || true
-sed -n 1,110p build/sample.txt || true
-xcrun simctl terminate "$DEVICE" com.ozel.halil.GestureRecognizer || true
+sleep 10
+for f in $(ls -t ~/Library/Logs/DiagnosticReports/GestureRecognizer*.ips | head -1); do
+  python3 -c "
+import json,sys
+t=open(sys.argv[1]).read().split('\n',1)[1]; d=json.loads(t)
+print(d.get('exception'),d.get('termination'),d.get('asi'))
+im=d['usedImages']
+for k in ['lastExceptionBacktrace']: print('\n'.join(im[f['imageIndex']].get('name','?')+' '+f.get('symbol','') for f in d.get(k,[])[:30]))
+for f in d['threads'][d['faultingThread']]['frames'][:40]: print(im[f['imageIndex']].get('name','?'),f.get('symbol',''),f.get('sourceFile',''),f.get('sourceLine',''))
+" "$f" || true
+done
 # DIAG-END
 command -v xcodegen > /dev/null || brew install --quiet xcodegen
 (cd .github/ui-tests && xcodegen generate --quiet)
