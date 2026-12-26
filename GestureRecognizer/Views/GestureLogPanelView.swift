@@ -16,7 +16,7 @@ final class GestureLogPanelView: UIView {
         // Selecting text would take the long press of the context menu.
         view.isSelectable = false
         view.font = UIFont.monospacedSystemFont(ofSize: 11, weight: .regular)
-        view.backgroundColor = .tertiarySystemGroupedBackground
+        view.backgroundColor = .secondarySystemGroupedBackground
         view.layer.cornerRadius = 12
         view.layer.cornerCurve = .continuous
         view.textContainerInset = UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)

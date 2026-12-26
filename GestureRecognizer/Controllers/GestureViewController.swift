@@ -95,6 +95,8 @@ final class GestureViewController: UIViewController {
         )
         settingsItem.accessibilityLabel = "Gesture settings"
         navigationItem.rightBarButtonItem = settingsItem
+        // The title is part of the page.
+        navigationItem.largeTitleDisplayMode = .never
 
         setUpLayout()
         setUpGestures()

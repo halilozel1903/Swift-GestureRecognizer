@@ -33,6 +33,8 @@ final class GestureTests: AppTestCase {
         )
         expect("Pan ended")
         XCTAssertGreaterThan(card.frame.midY, start.midY + 30)
+        let log = try XCTUnwrap(app.textViews.firstMatch.value as? String)
+        XCTAssertTrue(log.contains("Pan → ended"), log)
         card.rotate(0.35, withVelocity: 1)
         expect("Rotation")
         try screenshot("moved")
