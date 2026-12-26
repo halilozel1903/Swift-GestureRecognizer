@@ -11,7 +11,7 @@ class AppTestCase: XCTestCase {
 
     /// Keeps a picture of the screen where a test failed.
     override func tearDown() async throws {
-        guard let testRun, !testRun.hasSucceeded else { return }
+        guard let testRun, testRun.totalFailureCount > 0 else { return }
         try screenshot("failed-" + testRun.test.name.filter(\.isLetter))
     }
 

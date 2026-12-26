@@ -26,9 +26,20 @@ xcodebuild test -parallel-testing-enabled NO -project GestureRecognizer.xcodepro
   -derivedDataPath build/app CODE_SIGNING_ALLOWED=NO -quiet
 xcrun simctl install "$DEVICE" build/app/Build/Products/Debug-iphonesimulator/GestureRecognizer.app
 
+# DIAG-START
+xcrun simctl launch "$DEVICE" com.ozel.halil.GestureRecognizer
+sleep 10
+xcrun simctl io "$DEVICE" screenshot screenshots/diag.png || true
+PID="$(pgrep -f GestureRecognizer.app/GestureRecognizer | head -1)"
+ps -o pid,%cpu,stat,etime -p "$PID" || true
+sample "$PID" 2 -file build/sample.txt > /dev/null 2>&1 || true
+sed -n 1,110p build/sample.txt || true
+xcrun simctl terminate "$DEVICE" com.ozel.halil.GestureRecognizer || true
+# DIAG-END
 command -v xcodegen > /dev/null || brew install --quiet xcodegen
 (cd .github/ui-tests && xcodegen generate --quiet)
 if ! TEST_RUNNER_SCREENSHOTS="$PWD/screenshots" xcodebuild test -parallel-testing-enabled NO \
+  -test-timeouts-enabled YES -default-test-execution-time-allowance 180 -maximum-test-execution-time-allowance 180 \
   -project .github/ui-tests/UITests.xcodeproj -scheme UITests -destination "id=$DEVICE" \
   -derivedDataPath build/ui-tests CODE_SIGNING_ALLOWED=NO -quiet; then
   xcrun xcresulttool get test-results summary --path build/ui-tests/Logs/Test/*.xcresult | grep -E 'failureText|testName'

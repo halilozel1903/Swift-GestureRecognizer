@@ -26,6 +26,7 @@ jobs:
     permissions:
       contents: write # PREVIEW
     runs-on: xcode-27
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
       - run: bash .github/scripts/test.sh
