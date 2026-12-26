@@ -9,6 +9,12 @@ class AppTestCase: XCTestCase {
         continueAfterFailure = false
     }
 
+    /// Keeps a picture of the screen where a test failed.
+    override func tearDown() async throws {
+        guard let testRun, !testRun.hasSucceeded else { return }
+        try screenshot("failed-" + testRun.test.name.filter(\.isLetter))
+    }
+
     /// Launches the app and waits for a text on its first screen.
     func open(expecting text: String, file: StaticString = #filePath, line: UInt = #line) {
         app = XCUIApplication(bundleIdentifier: "com.ozel.halil.GestureRecognizer")

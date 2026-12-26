@@ -28,6 +28,9 @@ xcrun simctl install "$DEVICE" build/app/Build/Products/Debug-iphonesimulator/Ge
 
 command -v xcodegen > /dev/null || brew install --quiet xcodegen
 (cd .github/ui-tests && xcodegen generate --quiet)
-TEST_RUNNER_SCREENSHOTS="$PWD/screenshots" xcodebuild test -parallel-testing-enabled NO \
+if ! TEST_RUNNER_SCREENSHOTS="$PWD/screenshots" xcodebuild test -parallel-testing-enabled NO \
   -project .github/ui-tests/UITests.xcodeproj -scheme UITests -destination "id=$DEVICE" \
-  -derivedDataPath build/ui-tests CODE_SIGNING_ALLOWED=NO -quiet
+  -derivedDataPath build/ui-tests CODE_SIGNING_ALLOWED=NO -quiet; then
+  xcrun xcresulttool get test-results summary --path build/ui-tests/Logs/Test/*.xcresult | grep -E 'failureText|testName'
+  exit 1
+fi
