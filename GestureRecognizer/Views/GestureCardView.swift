@@ -51,7 +51,8 @@ final class GestureCardView: UIView {
 
     private func setUpView() {
         backgroundColor = .secondarySystemGroupedBackground
-        isUserInteractionEnabled = true
+        isAccessibilityElement = true
+        accessibilityTraits = .button
         layer.cornerRadius = 28
         layer.cornerCurve = .continuous
         layer.borderWidth = 1

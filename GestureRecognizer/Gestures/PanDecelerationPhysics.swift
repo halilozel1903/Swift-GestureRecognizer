@@ -26,6 +26,14 @@ nonisolated enum PanDecelerationPhysics {
         return offset
     }
 
+    /// Keeps the center of the card on the screen, so a fast throw can't lose it.
+    static func clamped(_ translation: CGPoint, in size: CGSize) -> CGPoint {
+        CGPoint(
+            x: min(max(translation.x, -size.width / 2), size.width / 2),
+            y: min(max(translation.y, -size.height / 2), size.height / 2)
+        )
+    }
+
     static func springDuration(forDistance distance: CGFloat) -> TimeInterval {
         let clamped = min(max(distance, 0), 800)
         return TimeInterval(0.25 + clamped / 2000)

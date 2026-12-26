@@ -42,6 +42,7 @@ final class GestureSettingsViewController: UITableViewController {
         let toggle = UISwitch()
         toggle.isOn = settings.isEnabled(kind)
         toggle.tag = indexPath.row
+        toggle.accessibilityLabel = kind.displayName
         toggle.addTarget(self, action: #selector(toggleChanged(_:)), for: .valueChanged)
         cell.accessoryView = toggle
         return cell

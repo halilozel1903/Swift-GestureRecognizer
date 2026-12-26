@@ -15,4 +15,11 @@ struct PanDecelerationPhysicsTests {
         let long = PanDecelerationPhysics.springDuration(forDistance: 400)
         #expect(long > short)
     }
+
+    @Test
+    func aThrowKeepsTheCenterOnTheScreen() {
+        let size = CGSize(width: 400, height: 800)
+        #expect(PanDecelerationPhysics.clamped(CGPoint(x: 900, y: -900), in: size) == CGPoint(x: 200, y: -400))
+        #expect(PanDecelerationPhysics.clamped(CGPoint(x: 30, y: -40), in: size) == CGPoint(x: 30, y: -40))
+    }
 }
